@@ -1,3 +1,5 @@
+#include <stdio.h>
+#include "sdl3_io_compat.h"
 #include <errno.h>
 #include "MapIO.h"
 
@@ -8,7 +10,7 @@ saveMapPath(char *path)
   size_t new_size, written;
   Uint16 *compressed_map;
   char *err;
-  SDL_RWops *rwop;
+  SDL_IOStream *rwop;
 
   printf("Saving map %s\n", path);
   fflush(stdout);
@@ -20,11 +22,11 @@ saveMapPath(char *path)
     return;
   }
 
-  rwop = SDL_RWFromFP(fp, 1);
+  rwop = CompatIOFromFP(fp, 1);
 
   // write the header
-  SDL_WriteLE16(rwop, map.w);
-  SDL_WriteLE16(rwop, map.h);
+  SDL_WriteU16LE(rwop, map.w);
+  SDL_WriteU16LE(rwop, map.h);
 
   // compression step 1
   printf("Compressing...\n");
@@ -41,7 +43,7 @@ saveMapPath(char *path)
   fflush(stderr);
 
   // Does this close the file? It should according to the constructor...
-  SDL_RWclose(rwop);
+  SDL_CloseIO(rwop);
   free(compressed_map);
 }
 
@@ -70,7 +72,7 @@ loadMapPath(char *path, int draw_map)
   Uint16 *read_buff;
   int count_read;
   char *err;
-  SDL_RWops *rwop;
+  SDL_IOStream *rwop;
   int x, y, i;
 
   printf("Loading map %s\n", path);
@@ -81,11 +83,11 @@ loadMapPath(char *path, int draw_map)
     fflush(stderr);
     return 0;
   }
-  rwop = SDL_RWFromFP(fp, 1);
+  rwop = CompatIOFromFP(fp, 1);
 
   // read the header
-  map.w = SDL_ReadLE16(rwop);
-  map.h = SDL_ReadLE16(rwop);
+  map.w = CompatReadU16LE(rwop);
+  map.h = CompatReadU16LE(rwop);
 
   printf("map dimensions %dx%d\n", map.w, map.h);
   fflush(stdout);
@@ -104,7 +106,7 @@ loadMapPath(char *path, int draw_map)
   fprintf(stderr, "read %d ints\n", count_read);
   fflush(stderr);
   // Does this close the file? It should according to the constructor...
-  SDL_RWclose(rwop);
+  SDL_CloseIO(rwop);
 
   // step 2: further uncompress
   decompressMap(read_buff);

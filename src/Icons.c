@@ -22,29 +22,29 @@ paintIcons()
   pos.y = 20 + (icon_selection / icon_row) * ICON_SIZE;
   pos.w = ICON_SIZE;
   pos.h = 3;
-  SDL_FillRect(screen, &pos,
-               SDL_MapRGBA(screen->format, 0xa0, 0xa0, 0x00, 0x00));
+  SDL_FillSurfaceRect(screen, &pos,
+               SDL_MapSurfaceRGBA(screen, 0xa0, 0xa0, 0x00, 0x00));
 
   pos.x = (icon_selection % icon_row) * ICON_SIZE;
   pos.y = 20 + (icon_selection / icon_row) * ICON_SIZE + ICON_SIZE - 3;
   pos.w = ICON_SIZE;
   pos.h = 3;
-  SDL_FillRect(screen, &pos,
-               SDL_MapRGBA(screen->format, 0xa0, 0xa0, 0x00, 0x00));
+  SDL_FillSurfaceRect(screen, &pos,
+               SDL_MapSurfaceRGBA(screen, 0xa0, 0xa0, 0x00, 0x00));
 
   pos.x = (icon_selection % icon_row) * ICON_SIZE;
   pos.y = 20 + (icon_selection / icon_row) * ICON_SIZE;
   pos.w = 3;
   pos.h = ICON_SIZE;
-  SDL_FillRect(screen, &pos,
-               SDL_MapRGBA(screen->format, 0xa0, 0xa0, 0x00, 0x00));
+  SDL_FillSurfaceRect(screen, &pos,
+               SDL_MapSurfaceRGBA(screen, 0xa0, 0xa0, 0x00, 0x00));
 
   pos.x = (icon_selection % icon_row) * ICON_SIZE + ICON_SIZE - 3;
   pos.y = 20 + (icon_selection / icon_row) * ICON_SIZE;
   pos.w = 3;
   pos.h = ICON_SIZE;
-  SDL_FillRect(screen, &pos,
-               SDL_MapRGBA(screen->format, 0xa0, 0xa0, 0x00, 0x00));
+  SDL_FillSurfaceRect(screen, &pos,
+               SDL_MapSurfaceRGBA(screen, 0xa0, 0xa0, 0x00, 0x00));
 
   presentScreen();
 }
@@ -86,15 +86,15 @@ selectIcon()
 
     while(SDL_PollEvent(&event)) {
       switch (event.type) {
-      case SDL_MOUSEBUTTONUP:
+      case SDL_EVENT_MOUSE_BUTTON_UP:
         goto escape;
-      case SDL_MOUSEMOTION:
+      case SDL_EVENT_MOUSE_MOTION:
         x = event.motion.x / ICON_SIZE;
         y = (event.motion.y - 20) / ICON_SIZE;
         icon_selection = x + (y * icon_row);
         break;
-      case SDL_KEYDOWN:
-        switch (event.key.keysym.sym) {
+      case SDL_EVENT_KEY_DOWN:
+        switch (event.key.key) {
         case SDLK_ESCAPE:
           icon_selection = -1;
           goto escape;
@@ -132,7 +132,7 @@ selectIcon()
     SDL_Delay(15);
   }
 escape:
-  SDL_FreeSurface(icon_back);
+  SDL_DestroySurface(icon_back);
 
   return (icon_selection < image_count ? icon_selection : -1);
 }

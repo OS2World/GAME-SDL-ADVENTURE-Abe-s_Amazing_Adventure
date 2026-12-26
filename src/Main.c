@@ -1,4 +1,5 @@
 #include "Main.h"
+#include "sdl3_window_compat.h"
 
 int runmode;
 
@@ -23,8 +24,8 @@ presentScreen()
     r.h = (int)(screen->h * scale);
     r.x = (dst->w - r.w) / 2;
     r.y = (dst->h - r.h) / 2;
-    SDL_FillRect(dst, NULL, 0);
-    SDL_BlitScaled(screen, NULL, dst, &r);
+    SDL_FillSurfaceRect(dst, NULL, 0);
+    SDL_BlitSurfaceScaled(screen, NULL, dst, &r, SDL_SCALEMODE_NEAREST);
   } else {
     SDL_BlitSurface(screen, NULL, dst, NULL);
   }
@@ -47,8 +48,8 @@ showLoadingProgress()
   rect.y = screen->h / 2 - h / 2;
   rect.w = w;
   rect.h = h;
-  SDL_FillRect(screen, &rect,
-               SDL_MapRGBA(screen->format, 0x40, 0x40, 0x00, 0x00));
+  SDL_FillSurfaceRect(screen, &rect,
+               SDL_MapSurfaceRGBA(screen, 0x40, 0x40, 0x00, 0x00));
 
   rect.x = screen->w / 2 - w / 2;
   rect.y = screen->h / 2 - h / 2;
@@ -56,8 +57,8 @@ showLoadingProgress()
     (int) (((double) w / (double) loading_max) *
            (double) (loading_progress++));
   rect.h = h;
-  SDL_FillRect(screen, &rect,
-               SDL_MapRGBA(screen->format, 0x80, 0x80, 0x00, 0x00));
+  SDL_FillSurfaceRect(screen, &rect,
+               SDL_MapSurfaceRGBA(screen, 0x80, 0x80, 0x00, 0x00));
 
   presentScreen();
   if(loading_progress >= loading_max)
@@ -89,12 +90,12 @@ main(int argc, char *argv[])
   h = 480;
   bpp = 16;
 
-  if(SDL_Init(SDL_INIT_VIDEO) < 0) {
+  if(!SDL_Init(SDL_INIT_VIDEO)) {
     fprintf(stderr, "Unable to init SDL: %s\n", SDL_GetError());
     exit(1);
   }
   atexit(SDL_Quit);
-  if(SDL_InitSubSystem(SDL_INIT_AUDIO) < 0) {
+  if(!SDL_InitSubSystem(SDL_INIT_AUDIO)) {
     fprintf(stderr, "Warning: Audio init failed: %s\n", SDL_GetError());
     sound_enabled = 0;
     music_enabled = 0;
@@ -200,12 +201,7 @@ main(int argc, char *argv[])
   fprintf(stderr, "Creating window %dx%d.\n", w, h);
   fflush(stderr);
   {
-    Uint32 wflags = SDL_WINDOW_SHOWN;
-    if(mainstruct.full_screen)
-      wflags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
-    window = SDL_CreateWindow("Abe's Amazing Adventure!!",
-                              SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-                              w, h, wflags);
+    window = CompatCreateWindow("Abe's Amazing Adventure!!", w, h, mainstruct.full_screen, 0);
   }
   if(window == NULL) {
     fprintf(stderr, "Unable to create window: %s\n", SDL_GetError());
@@ -213,20 +209,17 @@ main(int argc, char *argv[])
   }
   {
     SDL_Surface *wsurf = SDL_GetWindowSurface(window);
-    screen = SDL_CreateRGBSurface(0, w, h,
-                                  wsurf->format->BitsPerPixel,
-                                  wsurf->format->Rmask, wsurf->format->Gmask,
-                                  wsurf->format->Bmask, wsurf->format->Amask);
+    screen = SDL_CreateSurface(w, h, wsurf->format);
   }
   if(screen == NULL) {
     fprintf(stderr, "Unable to create virtual screen: %s\n", SDL_GetError());
     exit(1);
   }
   fprintf(stderr, "Success: w=%d h=%d bpp=%d pitch=%d\n", screen->w, screen->h,
-          screen->format->BitsPerPixel, screen->pitch);
+          SDL_BITSPERPIXEL(screen->format), screen->pitch);
   fflush(stderr);
 
-  SDL_ShowCursor(0);
+  SDL_HideCursor();
   showLoadingProgress();
 
   initAudio();

@@ -41,8 +41,8 @@ doLoadImage(char *filename, char *name)
     return;
   }
   // set black as the transparent color key
-  SDL_SetColorKey(image, SDL_TRUE,
-                  SDL_MapRGBA(image->format, 0x00, 0x00, 0x00,
+  SDL_SetSurfaceColorKey(image, true,
+                  SDL_MapSurfaceRGBA(image, 0x00, 0x00, 0x00,
                               SDL_ALPHA_OPAQUE));
 
   // save the image

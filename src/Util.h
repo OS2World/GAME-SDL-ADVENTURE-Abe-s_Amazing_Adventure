@@ -2,8 +2,8 @@
 #define UTIL_H
 
 #include "Main.h"
-#include <SDL2/SDL_rwops.h>
-#include <SDL2/SDL_endian.h>
+#include <SDL3/SDL_iostream.h>
+#include <SDL3/SDL_endian.h>
 
 // Rectangle math functions
 int contains(SDL_Rect * a, int x, int y);
@@ -30,8 +30,8 @@ int intersectsBy(SDL_Rect * a, SDL_Rect * b, int value);
 */
 //int compress(Uint16 *buff, size_t nmemb, FILE *fp);
 //int decompress(Uint16 *buff, size_t nmemb, FILE *fp);
-int compress(Uint16 * buff, size_t nmemb, SDL_RWops * rwop);
-int decompress(Uint16 * buff, size_t nmemb, SDL_RWops * rwop);
+int compress(Uint16 * buff, size_t nmemb, SDL_IOStream * rwop);
+int decompress(Uint16 * buff, size_t nmemb, SDL_IOStream * rwop);
 void createBack(SDL_Surface ** back_surface);
 
 

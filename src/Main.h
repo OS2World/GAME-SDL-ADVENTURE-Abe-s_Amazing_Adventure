@@ -4,9 +4,13 @@
 
 #include <stdlib.h>
 #include <string.h>
-#include <SDL2/SDL.h>
-#include <SDL2/SDL_thread.h>
-#include <SDL2/SDL_mixer.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
+#include <SDL3/SDL_thread.h>
+#include "sdl3_mixer_compat.h"
 
 #include "Common.h"
 #include "Image.h"

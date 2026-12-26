@@ -103,8 +103,8 @@ drawMap()
     pos.y = 0;
     pos.w = map.level[level]->w;
     pos.h = map.level[level]->h;
-    SDL_FillRect(map.level[level], &pos,
-                 SDL_MapRGBA(screen->format, 0x0, 0x0, 0x0, 0x00));
+    SDL_FillSurfaceRect(map.level[level], &pos,
+                 SDL_MapSurfaceRGBA(screen, 0x0, 0x0, 0x0, 0x00));
 
     for(y = params.start_y; y < params.end_y; y++) {
       for(x = params.start_x; x < params.end_x;) {
@@ -159,8 +159,8 @@ drawMapLeftEdge()
   pos.w = cursor.speed_x;
   pos.h = map.level[0]->h;
   for(level = LEVEL_BACK; level < LEVEL_COUNT - 1; level++) {
-    SDL_FillRect(map.level[level], &pos,
-                 SDL_MapRGBA(screen->format, 0x00, 0x00, 0x00, 0x00));
+    SDL_FillSurfaceRect(map.level[level], &pos,
+                 SDL_MapSurfaceRGBA(screen, 0x00, 0x00, 0x00, 0x00));
   }
 
   // compute what to draw
@@ -226,8 +226,8 @@ drawMapTopEdge()
   pos.w = map.level[0]->w;
   pos.h = cursor.speed_y;
   for(level = LEVEL_BACK; level < LEVEL_COUNT - 1; level++) {
-    SDL_FillRect(map.level[level], &pos,
-                 SDL_MapRGBA(screen->format, 0x00, 0x00, 0x00, 0x00));
+    SDL_FillSurfaceRect(map.level[level], &pos,
+                 SDL_MapSurfaceRGBA(screen, 0x00, 0x00, 0x00, 0x00));
   }
 
   // compute what to draw
@@ -289,8 +289,8 @@ drawMapRightEdge()
   pos.w = cursor.speed_x;
   pos.h = map.level[0]->h;
   for(level = LEVEL_BACK; level < LEVEL_COUNT - 1; level++) {
-    SDL_FillRect(map.level[level], &pos,
-                 SDL_MapRGBA(screen->format, 0x00, 0x00, 0x00, 0x00));
+    SDL_FillSurfaceRect(map.level[level], &pos,
+                 SDL_MapSurfaceRGBA(screen, 0x00, 0x00, 0x00, 0x00));
   }
 
   // compute what to draw
@@ -357,8 +357,8 @@ drawMapBottomEdge()
   pos.w = map.level[0]->w;
   pos.h = cursor.speed_y;
   for(level = LEVEL_BACK; level < LEVEL_COUNT - 1; level++) {
-    SDL_FillRect(map.level[level], &pos,
-                 SDL_MapRGBA(screen->format, 0x00, 0x00, 0x00, 0x00));
+    SDL_FillSurfaceRect(map.level[level], &pos,
+                 SDL_MapSurfaceRGBA(screen, 0x00, 0x00, 0x00, 0x00));
   }
 
   // compute what to draw
@@ -430,8 +430,8 @@ scrollMap(int dir)
   case DIR_LEFT:
 
     for(level = LEVEL_BACK; level < LEVEL_COUNT - 1; level++) {
-      SDL_FillRect(map.transfer, NULL,
-                   SDL_MapRGBA(screen->format, 0x00, 0x00, 0x00, 0x00));
+      SDL_FillSurfaceRect(map.transfer, NULL,
+                   SDL_MapSurfaceRGBA(screen, 0x00, 0x00, 0x00, 0x00));
       pos.x = 0;
       pos.y = 0;
       pos.w = map.level[level]->w - cursor.speed_x;
@@ -453,8 +453,8 @@ scrollMap(int dir)
   case DIR_RIGHT:
 
     for(level = LEVEL_BACK; level < LEVEL_COUNT - 1; level++) {
-      SDL_FillRect(map.transfer, NULL,
-                   SDL_MapRGBA(screen->format, 0x00, 0x00, 0x00, 0x00));
+      SDL_FillSurfaceRect(map.transfer, NULL,
+                   SDL_MapSurfaceRGBA(screen, 0x00, 0x00, 0x00, 0x00));
       pos.x = cursor.speed_x;
       pos.y = 0;
       pos.w = map.level[level]->w - cursor.speed_x;
@@ -475,8 +475,8 @@ scrollMap(int dir)
 
   case DIR_UP:
     for(level = LEVEL_BACK; level < LEVEL_COUNT - 1; level++) {
-      SDL_FillRect(map.transfer, NULL,
-                   SDL_MapRGBA(screen->format, 0x00, 0x00, 0x00, 0x00));
+      SDL_FillSurfaceRect(map.transfer, NULL,
+                   SDL_MapSurfaceRGBA(screen, 0x00, 0x00, 0x00, 0x00));
       pos.x = 0;
       pos.y = 0;
       pos.w = map.level[level]->w;
@@ -498,8 +498,8 @@ scrollMap(int dir)
   case DIR_DOWN:
 
     for(level = LEVEL_BACK; level < LEVEL_COUNT - 1; level++) {
-      SDL_FillRect(map.transfer, NULL,
-                   SDL_MapRGBA(screen->format, 0x00, 0x00, 0x00, 0x00));
+      SDL_FillSurfaceRect(map.transfer, NULL,
+                   SDL_MapSurfaceRGBA(screen, 0x00, 0x00, 0x00, 0x00));
       pos.x = 0;
       pos.y = cursor.speed_y;
       pos.w = map.level[level]->w;
@@ -1248,11 +1248,7 @@ initMap(char *name, int w, int h)
       fflush(stderr);
       exit(0);
     }
-    if(!(map.level[i] = SDL_CreateRGBSurface(0,
-                                             screen->w + EXTRA_X * TILE_W,
-                                             screen->h + EXTRA_Y * TILE_H,
-                                             screen->format->BitsPerPixel,
-                                             0, 0, 0, 0))) {
+    if(!(map.level[i] = SDL_CreateSurface(screen->w + EXTRA_X * TILE_W, screen->h + EXTRA_Y * TILE_H, screen->format))) {
       fprintf(stderr, "Error creating surface: %s\n", SDL_GetError());
       fflush(stderr);
       return 0;
@@ -1261,36 +1257,28 @@ initMap(char *name, int w, int h)
 
   // set the pixel blending for some levels
   if(mainstruct.drawBackground) {
-    SDL_SetColorKey(map.level[LEVEL_BACK], SDL_TRUE,
-                    SDL_MapRGBA(map.level[LEVEL_BACK]->format, 0x00, 0x00,
+    SDL_SetSurfaceColorKey(map.level[LEVEL_BACK], true,
+                    SDL_MapSurfaceRGBA(map.level[LEVEL_BACK], 0x00, 0x00,
                                 0x00, 0x00));
   }
-  SDL_SetColorKey(map.level[LEVEL_MAIN], SDL_TRUE,
-                  SDL_MapRGBA(map.level[LEVEL_MAIN]->format, 0x00, 0x00, 0x00,
+  SDL_SetSurfaceColorKey(map.level[LEVEL_MAIN], true,
+                  SDL_MapSurfaceRGBA(map.level[LEVEL_MAIN], 0x00, 0x00, 0x00,
                               0x00));
   //  if(!mainstruct.alphaBlend) {
-  //  SDL_SetColorKey(map.level[LEVEL_FORE], SDL_SRCCOLORKEY, SDL_MapRGBA(map.level[LEVEL_BACK]->format, 0x00, 0x00, 0x00, 0x00));
+  //  SDL_SetSurfaceColorKey(map.level[LEVEL_FORE], SDL_SRCCOLORKEY, SDL_MapSurfaceRGBA(map.level[LEVEL_BACK], 0x00, 0x00, 0x00, 0x00));
   //  }
 
   // init the transfer area
-  if(!(map.transfer = SDL_CreateRGBSurface(0,
-                                           screen->w + EXTRA_X * TILE_W,
-                                           screen->h + EXTRA_Y * TILE_H,
-                                           screen->format->BitsPerPixel,
-                                           0, 0, 0, 0))) {
+  if(!(map.transfer = SDL_CreateSurface(screen->w + EXTRA_X * TILE_W, screen->h + EXTRA_Y * TILE_H, screen->format))) {
     fprintf(stderr, "Error creating surface: %s\n", SDL_GetError());
     fflush(stderr);
     return 0;
   }
   // init the background
   map.background_image = images[img_back]->image;
-  if(!(map.background = SDL_CreateRGBSurface(0,
-                                             screen->w +
-                                             map.background_image->w,
-                                             screen->h +
-                                             map.background_image->h,
-                                             screen->format->BitsPerPixel, 0,
-                                             0, 0, 0))) {
+  if(!(map.background = SDL_CreateSurface(screen->w +
+                                             map.background_image->w, screen->h +
+                                             map.background_image->h, screen->format))) {
     fprintf(stderr, "Error creating background surface: %s\n",
             SDL_GetError());
     fflush(stderr);
@@ -1333,11 +1321,11 @@ destroyMap()
   }
   free(map.name);
   for(i = LEVEL_BACK; i < LEVEL_COUNT; i++) {
-    SDL_FreeSurface(map.level[i]);
+    SDL_DestroySurface(map.level[i]);
     free(map.image_index[i]);
   }
-  SDL_FreeSurface(map.transfer);
-  SDL_FreeSurface(map.background);
+  SDL_DestroySurface(map.transfer);
+  SDL_DestroySurface(map.background);
 }
 
 void

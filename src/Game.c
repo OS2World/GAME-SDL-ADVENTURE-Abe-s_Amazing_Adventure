@@ -1,3 +1,5 @@
+#include <stdio.h>
+#include "sdl3_io_compat.h"
 #include "Game.h"
 #include <errno.h>
 #include <string.h>
@@ -47,7 +49,7 @@ saveGame()
   char path[PATH_SIZE];
   FILE *fp;
   char *err;
-  SDL_RWops *rwop;
+  SDL_IOStream *rwop;
 
   mkshuae();
 
@@ -59,24 +61,24 @@ saveGame()
     fflush(stderr);
     return;
   }
-  rwop = SDL_RWFromFP(fp, 1);
+  rwop = CompatIOFromFP(fp, 1);
 
   // FIXME: should also write map creation date so old savegame 
   // won't be loaded over newer map. (versioning)
 
   // write game state
-  SDL_WriteLE16(rwop, cursor.pos_x);
-  SDL_WriteLE16(rwop, cursor.pos_y);
-  SDL_WriteLE16(rwop, cursor.pixel_x);
-  SDL_WriteLE16(rwop, cursor.pixel_y);
-  SDL_WriteLE16(rwop, game.lives);
-  SDL_WriteLE16(rwop, game.score);
-  SDL_WriteLE16(rwop, game.keys);
-  SDL_WriteLE16(rwop, game.balloons);
-  SDL_WriteLE16(rwop, game.lastSavePosX);
-  SDL_WriteLE16(rwop, game.lastSavePosY);
+  SDL_WriteU16LE(rwop, cursor.pos_x);
+  SDL_WriteU16LE(rwop, cursor.pos_y);
+  SDL_WriteU16LE(rwop, cursor.pixel_x);
+  SDL_WriteU16LE(rwop, cursor.pixel_y);
+  SDL_WriteU16LE(rwop, game.lives);
+  SDL_WriteU16LE(rwop, game.score);
+  SDL_WriteU16LE(rwop, game.keys);
+  SDL_WriteU16LE(rwop, game.balloons);
+  SDL_WriteU16LE(rwop, game.lastSavePosX);
+  SDL_WriteU16LE(rwop, game.lastSavePosY);
 
-  SDL_RWclose(rwop);
+  SDL_CloseIO(rwop);
 
   // save the map
   path_sprintf(path, "savedmap%d.dat", GAME_VERSION);
@@ -90,7 +92,7 @@ loadGame()
   char path[PATH_SIZE];
   FILE *fp;
   //char *err;
-  SDL_RWops *rwop;
+  SDL_IOStream *rwop;
   int version;
 
   version = (int) GAME_VERSION;
@@ -133,24 +135,24 @@ loadGame()
     fflush(stderr);
     return 0;
   }
-  rwop = SDL_RWFromFP(fp, 1);
+  rwop = CompatIOFromFP(fp, 1);
 
   // read game state
-  cursor.pos_x = SDL_ReadLE16(rwop);
-  cursor.pos_y = SDL_ReadLE16(rwop);
-  cursor.pixel_x = SDL_ReadLE16(rwop);
-  cursor.pixel_y = SDL_ReadLE16(rwop);
-  game.lives = SDL_ReadLE16(rwop);
-  game.score = SDL_ReadLE16(rwop);
-  game.keys = SDL_ReadLE16(rwop);
-  game.balloons = SDL_ReadLE16(rwop);
-  game.lastSavePosX = SDL_ReadLE16(rwop);
-  game.lastSavePosY = SDL_ReadLE16(rwop);
+  cursor.pos_x = CompatReadU16LE(rwop);
+  cursor.pos_y = CompatReadU16LE(rwop);
+  cursor.pixel_x = CompatReadU16LE(rwop);
+  cursor.pixel_y = CompatReadU16LE(rwop);
+  game.lives = CompatReadU16LE(rwop);
+  game.score = CompatReadU16LE(rwop);
+  game.keys = CompatReadU16LE(rwop);
+  game.balloons = CompatReadU16LE(rwop);
+  game.lastSavePosX = CompatReadU16LE(rwop);
+  game.lastSavePosY = CompatReadU16LE(rwop);
 
   game.player_start_x = cursor.pos_x;
   game.player_start_y = cursor.pos_y;
 
-  SDL_RWclose(rwop);
+  SDL_CloseIO(rwop);
 
   return 1;
 }
@@ -257,13 +259,13 @@ gameBeforeDrawToScreen()
   rect.w = w;
   rect.h = h;
   if(game.in_water) {
-    color = SDL_MapRGBA(screen->format, 0x00, 0x60, 0xe0, 0x00);
+    color = SDL_MapSurfaceRGBA(screen, 0x00, 0x60, 0xe0, 0x00);
   } else {
     color =
-      SDL_MapRGBA(screen->format, 0xe0, (game.health > 30 ? 0xa0 : 0x00),
+      SDL_MapSurfaceRGBA(screen, 0xe0, (game.health > 30 ? 0xa0 : 0x00),
                   0x00, 0x00);
   }
-  SDL_FillRect(screen, &rect, color);
+  SDL_FillSurfaceRect(screen, &rect, color);
 
 
   if(game.end_game) {
@@ -306,8 +308,8 @@ gameBeforeDrawToScreen()
     rect.y = y;
     rect.w = w;
     rect.h = h;
-    SDL_FillRect(screen, &rect,
-                 SDL_MapRGBA(screen->format, 0xe0, 0xa0, 0x00, 0x00));
+    SDL_FillSurfaceRect(screen, &rect,
+                 SDL_MapSurfaceRGBA(screen, 0xe0, 0xa0, 0x00, 0x00));
   }
 }
 
@@ -339,9 +341,9 @@ gameMainLoop(SDL_Event * event)
     return;
 
   switch (event->type) {
-  case SDL_KEYDOWN:
-    // printf("The %s key was pressed! scan=%d\n", SDL_GetKeyName(event->key.keysym.sym), event->key.keysym.scancode);
-    switch (event->key.keysym.sym) {
+  case SDL_EVENT_KEY_DOWN:
+    // printf("The %s key was pressed! scan=%d\n", SDL_GetKeyName(event->key.key), event->key.scancode);
+    switch (event->key.key) {
     case SDLK_LEFT:
       if(!game.end_game) {
         cursor.dir |= DIR_LEFT;
@@ -366,7 +368,7 @@ gameMainLoop(SDL_Event * event)
         cursor.speed_y = START_SPEED_Y;
       }
       break;
-    case SDLK_r:
+    case SDLK_R:
       drawMap();
       break;
     case SDLK_SPACE:
@@ -378,11 +380,11 @@ gameMainLoop(SDL_Event * event)
     case SDLK_ESCAPE:
       map.quit = 1;
       break;
-    case SDLK_d:
+    case SDLK_D:
       debugMonsters();
       break;
 #if GOD_MODE
-    case SDLK_k:
+    case SDLK_K:
       game.keys++;
       break;
 #endif
@@ -396,13 +398,13 @@ gameMainLoop(SDL_Event * event)
         }
       }
       break;
-    case SDLK_s:
+    case SDLK_S:
       drawMap();
       SDL_SaveBMP(screen, "screenshot.bmp");
       fprintf(stderr, "Saved screenshot.bmp.\n");
       fflush(stderr);
       break;
-    case SDLK_g:
+    case SDLK_G:
       if(GOD_MODE) {
         game.god_mode = !(game.god_mode);
         drawMap();
@@ -410,7 +412,7 @@ gameMainLoop(SDL_Event * event)
       break;
     // Pedro: ALT+TAB minimize.
     case SDLK_TAB:
-      if((KMOD_LALT==event->key.keysym.mod)||(KMOD_RALT==event->key.keysym.mod)) {
+      if((SDL_KMOD_LALT==event->key.mod)||(SDL_KMOD_RALT==event->key.mod)) {
         SDL_MinimizeWindow(window);
       }
     break;
@@ -418,8 +420,8 @@ gameMainLoop(SDL_Event * event)
       break;
     }
     break;
-  case SDL_KEYUP:
-    switch (event->key.keysym.sym) {
+  case SDL_EVENT_KEY_UP:
+    switch (event->key.key) {
     case SDLK_LEFT:
       cursor.dir &= 15 - DIR_LEFT;
       //   if(cursor.dir == DIR_LEFT) cursor.dir = DIR_UPDATE;

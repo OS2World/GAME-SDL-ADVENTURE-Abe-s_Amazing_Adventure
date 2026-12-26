@@ -1,3 +1,5 @@
+#include <stdio.h>
+#include "sdl3_io_compat.h"
 #include "Util.h"
 #include <math.h>
 
@@ -43,11 +45,11 @@ intersects(SDL_Rect * a, SDL_Rect * b)
 }
 
 void
-writeEndianData(SDL_RWops * rwop, Uint16 * block, size_t size)
+writeEndianData(SDL_IOStream * rwop, Uint16 * block, size_t size)
 {
   size_t n;
   for(n = 0; n < size; n++) {
-    SDL_WriteLE16(rwop, *(block + n));
+    SDL_WriteU16LE(rwop, *(block + n));
   }
 }
 
@@ -68,7 +70,7 @@ intersectsBy(SDL_Rect * a, SDL_Rect * b, int value)
    return 0 on error, number of entries written on success
 */
 int
-compress(Uint16 * buff, size_t size, SDL_RWops * rwop)
+compress(Uint16 * buff, size_t size, SDL_IOStream * rwop)
 {
   size_t size_written = 0;
 #ifdef USE_COMPRESSION
@@ -87,9 +89,9 @@ compress(Uint16 * buff, size_t size, SDL_RWops * rwop)
       if(t > 3) {
         //    printf("\tcompressed block\n");
         // compressed write
-        SDL_WriteLE16(rwop, block_note);
-        SDL_WriteLE16(rwop, t);
-        SDL_WriteLE16(rwop, *block);
+        SDL_WriteU16LE(rwop, block_note);
+        SDL_WriteU16LE(rwop, t);
+        SDL_WriteU16LE(rwop, *block);
 
         size_written += 3;
       } else {
@@ -108,9 +110,9 @@ compress(Uint16 * buff, size_t size, SDL_RWops * rwop)
   if(t > 3) {
     //  printf("\tcompressed block\n");
     // compressed write
-    SDL_WriteLE16(rwop, block_note);
-    SDL_WriteLE16(rwop, t);
-    SDL_WriteLE16(rwop, *block);
+    SDL_WriteU16LE(rwop, block_note);
+    SDL_WriteU16LE(rwop, t);
+    SDL_WriteU16LE(rwop, *block);
 
     size_written += 3;
   } else {
@@ -124,7 +126,7 @@ compress(Uint16 * buff, size_t size, SDL_RWops * rwop)
 #else
   //  printf("Writing uncompressed...\n");
   for(n = 0; n < size; n++) {
-    SDL_WriteLE16(rwop, *(buff + n));
+    SDL_WriteU16LE(rwop, *(buff + n));
   }
   size_written += size;
 #endif
@@ -136,7 +138,7 @@ compress(Uint16 * buff, size_t size, SDL_RWops * rwop)
    return number of items read into buff (should equal size on success)
 */
 int
-decompress(Uint16 * buff, size_t size, SDL_RWops * rwop)
+decompress(Uint16 * buff, size_t size, SDL_IOStream * rwop)
 {
   Uint16 *block;
   size_t real_size;
@@ -151,10 +153,10 @@ decompress(Uint16 * buff, size_t size, SDL_RWops * rwop)
     exit(-1);
   }
   //  real_size = fread(block, sizeof(Uint16), size, fp);
-  real_size = SDL_RWread(rwop, block, sizeof(Uint16), size);
+  real_size = SDL_ReadIO(rwop, block, sizeof(Uint16) * size) / sizeof(Uint16);
   if(SDL_BYTEORDER == SDL_BIG_ENDIAN) {
     for(n = 0; n < real_size; n++) {
-      *(block + n) = SDL_SwapLE16(*(block + n));
+      *(block + n) = SDL_Swap16LE(*(block + n));
     }
   }
 #ifdef USE_COMPRESSION
@@ -209,11 +211,7 @@ createBack(SDL_Surface ** back_surface)
   SDL_Rect pos;
   SDL_Surface *img = images[img_back]->image;
 
-  if(!(*back_surface = SDL_CreateRGBSurface(0,
-                                            screen->w + img->w,
-                                            screen->h + img->h,
-                                            screen->format->BitsPerPixel,
-                                            0, 0, 0, 0))) {
+  if(!(*back_surface = SDL_CreateSurface(screen->w + img->w, screen->h + img->h, screen->format))) {
     fprintf(stderr, "Error creating surm_face: %s\n", SDL_GetError());
     fflush(stderr);
     return;
@@ -281,7 +279,7 @@ processShimmer()
         row[r][count] = x;
         size[r][count] = (int) (5.0 * rand() / (RAND_MAX)) + 2;
         if(effect == SHIMMER_EFFECT) {
-          color[r][count] = SDL_MapRGBA(fx_surface->format,
+          color[r][count] = SDL_MapSurfaceRGBA(fx_surface,
                                         128 +
                                         (int) (100.0 * rand() / (RAND_MAX)),
                                         128 +
@@ -291,7 +289,7 @@ processShimmer()
                                         0x00);
         } else {
           if((int) (2.0 * rand() / (RAND_MAX)) == 1) {
-            color[r][count] = SDL_MapRGBA(fx_surface->format,
+            color[r][count] = SDL_MapSurfaceRGBA(fx_surface,
                                           255,
                                           40 +
                                           (int) (50.0 * rand() / (RAND_MAX)),
@@ -299,7 +297,7 @@ processShimmer()
                                           (int) (50.0 * rand() / (RAND_MAX)),
                                           0x00);
           } else {
-            color[r][count] = SDL_MapRGBA(fx_surface->format,
+            color[r][count] = SDL_MapSurfaceRGBA(fx_surface,
                                           255,
                                           255,
                                           40 +
@@ -322,7 +320,7 @@ processShimmer()
             pos.y = fx_rect.y + fx_y - (size[r][x] / 2);
           pos.w = size[r][x];
           pos.h = size[r][x];
-          SDL_FillRect(fx_surface, &pos, color[r][x]);
+          SDL_FillSurfaceRect(fx_surface, &pos, color[r][x]);
           if(--size[r][x] > 0)
             done = 0;
         }

@@ -18,11 +18,7 @@ SDL_Surface *map_screen;
 void
 makeMap()
 {
-  if(!(map_screen = SDL_CreateRGBSurface(0,
-                                         (SAVE_WIDTH - SAVE_X) * TILE_W,
-                                         SAVE_HEIGHT * TILE_H,
-                                         screen->format->BitsPerPixel,
-                                         0, 0, 0, 0))) {
+  if(!(map_screen = SDL_CreateSurface((SAVE_WIDTH - SAVE_X) * TILE_W, SAVE_HEIGHT * TILE_H, screen->format))) {
     fprintf(stderr, "Error creating surface: %s\n", SDL_GetError());
     fflush(stderr);
     return;
@@ -46,7 +42,7 @@ beforeDrawToScreen()
       fprintf(stderr, "saving map.bmp\n");
       SDL_SaveBMP(map_screen, "map.bmp");
       fprintf(stderr, "done saving map.bmp\n");
-      SDL_FreeSurface(map_screen);
+      SDL_DestroySurface(map_screen);
     } else {
       pos.x = (cursor.pos_x - SAVE_X) * TILE_W;
       pos.y = cursor.pos_y * TILE_H;
@@ -72,15 +68,15 @@ beforeDrawToScreen()
   pos.y = screen_center_y * TILE_H;
   pos.w = TILE_W;
   pos.h = TILE_H;
-  SDL_FillRect(screen, &pos,
-               SDL_MapRGBA(screen->format, 0xa0, 0xa0, 0x00, 0x00));
+  SDL_FillSurfaceRect(screen, &pos,
+               SDL_MapSurfaceRGBA(screen, 0xa0, 0xa0, 0x00, 0x00));
 
   pos.x = editor_cursor.pos_x * TILE_W;
   pos.y = editor_cursor.pos_y * TILE_H;
   pos.w = TILE_W;
   pos.h = TILE_H;
-  SDL_FillRect(screen, &pos,
-               SDL_MapRGBA(screen->format, 0x00, 0xa0, 0x00, 0x00));
+  SDL_FillSurfaceRect(screen, &pos,
+               SDL_MapSurfaceRGBA(screen, 0x00, 0xa0, 0x00, 0x00));
 
   // draw the edit panel
   drawEditPanel();
@@ -160,7 +156,7 @@ editorMainLoop(SDL_Event * event)
   int n;
   Position pos;
   switch (event->type) {
-  case SDL_MOUSEMOTION:
+  case SDL_EVENT_MOUSE_MOTION:
     editor_cursor.pos_x = event->motion.x / TILE_W;
     editor_cursor.pos_y = event->motion.y / TILE_H;
     if(event->motion.x <= TILE_W) {
@@ -193,7 +189,7 @@ editorMainLoop(SDL_Event * event)
     }
 
     break;
-  case SDL_MOUSEBUTTONUP:
+  case SDL_EVENT_MOUSE_BUTTON_UP:
     switch (event->button.button) {
     case SDL_BUTTON_LEFT:
       pos.pos_x = map.top_left_x + editor_cursor.pos_x;
@@ -221,9 +217,9 @@ editorMainLoop(SDL_Event * event)
       break;
     }
     break;
-  case SDL_KEYDOWN:
-    //  printf("The %s key was pressed! scan=%d\n", SDL_GetKeyName(event->key.keysym.sym), event->key.keysym.scancode);
-    switch (event->key.keysym.sym) {
+  case SDL_EVENT_KEY_DOWN:
+    //  printf("The %s key was pressed! scan=%d\n", SDL_GetKeyName(event->key.key), event->key.scancode);
+    switch (event->key.key) {
 
     case SDLK_DOWN:
       cursor.pos_y++;
@@ -299,7 +295,7 @@ editorMainLoop(SDL_Event * event)
     case SDLK_RETURN:
       setImage(edit_panel.level, edit_panel.image_index);
       break;
-    case SDLK_i:
+    case SDLK_I:
       n = selectIcon();
       if(n > -1)
         edit_panel.image_index = n;
@@ -339,24 +335,24 @@ editorMainLoop(SDL_Event * event)
       edit_panel.image_index = 0;
       drawMap();
       break;
-    case SDLK_l:
+    case SDLK_L:
       loadMap(1);
       break;
-    case SDLK_m:
+    case SDLK_M:
       makeMap();
       break;
-    case SDLK_s:
+    case SDLK_S:
       saveMap();
       break;
     case SDLK_ESCAPE:
       map.quit = 1;
       break;
-    case SDLK_q:
+    case SDLK_Q:
       slide_start_x = map.top_left_x + editor_cursor.pos_x;
       slide_start_y = map.top_left_y + editor_cursor.pos_y;
       showMapStatus("slide started");
       break;
-    case SDLK_w:
+    case SDLK_W:
       if(slide_start_x > -1 && slide_start_y > -1) {
         drawSlide(slide_start_x, slide_start_y,
                   map.top_left_x + editor_cursor.pos_x,
@@ -365,7 +361,7 @@ editorMainLoop(SDL_Event * event)
         showMapStatus("press q first!");
       }
       break;
-    case SDLK_e:
+    case SDLK_E:
       if(slide_start_x > -1 && slide_start_y > -1) {
         drawRect(slide_start_x, slide_start_y,
                  map.top_left_x + editor_cursor.pos_x,
@@ -378,8 +374,8 @@ editorMainLoop(SDL_Event * event)
       break;
     }
     break;
-  case SDL_KEYUP:
-    //printf("The %s key was released! scan=%d\n", SDL_GetKeyName(event->key.keysym.sym), event->key.keysym.scancode);
+  case SDL_EVENT_KEY_UP:
+    //printf("The %s key was released! scan=%d\n", SDL_GetKeyName(event->key.key), event->key.scancode);
     cursor.dir = DIR_NONE;
     break;
   }
@@ -396,15 +392,15 @@ drawEditPanel()
   rect.y = 0;
   rect.w = edit_panel.image->w;
   rect.h = edit_panel.image->h;
-  SDL_FillRect(edit_panel.image, &rect,
-               SDL_MapRGBA(screen->format, 0x2, 0x0, 0x0, 0x0));
+  SDL_FillSurfaceRect(edit_panel.image, &rect,
+               SDL_MapSurfaceRGBA(screen, 0x2, 0x0, 0x0, 0x0));
 
   rect.x = 0;
   rect.y = 0;
   rect.w = edit_panel.image->w;
   rect.h = 5;
-  SDL_FillRect(edit_panel.image, &rect,
-               SDL_MapRGBA(screen->format, 0x00, 0x00, 0x90, 0x00));
+  SDL_FillSurfaceRect(edit_panel.image, &rect,
+               SDL_MapSurfaceRGBA(screen, 0x00, 0x00, 0x90, 0x00));
 
 
   // draw which level is being drawn
@@ -413,10 +409,10 @@ drawEditPanel()
     rect.y = 10;
     rect.w = 20;
     rect.h = 20;
-    SDL_FillRect(edit_panel.image, &rect,
+    SDL_FillSurfaceRect(edit_panel.image, &rect,
                  (level == edit_panel.level ?
-                  SDL_MapRGBA(screen->format, 0xff, 0x00, 0x00, 0x00) :
-                  SDL_MapRGBA(screen->format, 0xff, 0xff, 0xff, 0x00)));
+                  SDL_MapSurfaceRGBA(screen, 0xff, 0x00, 0x00, 0x00) :
+                  SDL_MapSurfaceRGBA(screen, 0xff, 0xff, 0xff, 0x00)));
   }
 
   // draw which image is used
@@ -466,10 +462,7 @@ void
 initEditor()
 {
   //  map = NULL;
-  if(!(edit_panel.image = SDL_CreateRGBSurface(0,
-                                               screen->w, EDIT_PANEL_HEIGHT,
-                                               screen->format->BitsPerPixel,
-                                               0, 0, 0, 0))) {
+  if(!(edit_panel.image = SDL_CreateSurface(screen->w, EDIT_PANEL_HEIGHT, screen->format))) {
     fprintf(stderr, "Error creating surface: %s\n", SDL_GetError());
     fflush(stderr);
     return;

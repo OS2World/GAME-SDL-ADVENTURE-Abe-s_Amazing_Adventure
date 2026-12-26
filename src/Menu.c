@@ -92,8 +92,8 @@ drawSettings()
       pos.y = y;
       pos.w = getFontPixelWidth(s, start, end) + 4;
       pos.h = FONT_HEIGHT;
-      SDL_FillRect(screen, &pos,
-                   SDL_MapRGBA(screen->format, 0xf0, 0xf0, 0x00, 0x00));
+      SDL_FillSurfaceRect(screen, &pos,
+                   SDL_MapSurfaceRGBA(screen, 0xf0, 0xf0, 0x00, 0x00));
 
       // draw the choices
       drawString(screen, 250, y, s);
@@ -103,8 +103,8 @@ drawSettings()
       pos.y = y + FONT_WIDTH;
       pos.w = screen->w - 70;
       pos.h = 2;
-      SDL_FillRect(screen, &pos,
-                   SDL_MapRGBA(screen->format, 0x80, 0x50, 0x00, 0x00));
+      SDL_FillSurfaceRect(screen, &pos,
+                   SDL_MapSurfaceRGBA(screen, 0x80, 0x50, 0x00, 0x00));
     }
     y += (FONT_HEIGHT + 5);
   }
@@ -140,7 +140,7 @@ saveSettings()
   if(old_screen != mainstruct.full_screen) {
     Uint32 wflags = SDL_GetWindowFlags(window);
     SDL_SetWindowFullscreen(window,
-      (wflags & SDL_WINDOW_FULLSCREEN_DESKTOP) ? 0 : SDL_WINDOW_FULLSCREEN_DESKTOP);
+      (wflags & SDL_WINDOW_FULLSCREEN) == 0);
   }
   game.difficoulty = entries[GAME_DIFFICOULTY].selected;
   mainstruct.drawBackground = !(entries[DRAW_BACKGROUND].selected);
@@ -225,8 +225,8 @@ paintAboutScreen()
   pos.y = 10 + FONT_WIDTH;
   pos.w = screen->w - 70;
   pos.h = 2;
-  SDL_FillRect(screen, &pos,
-               SDL_MapRGBA(screen->format, 0x80, 0x50, 0x00, 0x00));
+  SDL_FillSurfaceRect(screen, &pos,
+               SDL_MapSurfaceRGBA(screen, 0x80, 0x50, 0x00, 0x00));
 
 
   drawString(screen, 50, 10 + FONT_HEIGHT * 2,
@@ -273,8 +273,8 @@ showSettings()
 
     while(SDL_PollEvent(&event)) {
       switch (event.type) {
-      case SDL_KEYDOWN:
-        switch (event.key.keysym.sym) {
+      case SDL_EVENT_KEY_DOWN:
+        switch (event.key.key) {
         case SDLK_ESCAPE:
           goto escape;
         case SDLK_DOWN:
@@ -309,7 +309,7 @@ showSettings()
     SDL_Delay(15);
   }
 escape:
-  SDL_FreeSurface(back);
+  SDL_DestroySurface(back);
 }
 
 void
@@ -322,11 +322,11 @@ showAbout()
   while(1) {
     paintAboutScreen();
     while(SDL_PollEvent(&event)) {
-      if(event.type == SDL_KEYDOWN)
+      if(event.type == SDL_EVENT_KEY_DOWN)
         goto escape;
     }
   }
 
 escape:
-  SDL_FreeSurface(back);
+  SDL_DestroySurface(back);
 }

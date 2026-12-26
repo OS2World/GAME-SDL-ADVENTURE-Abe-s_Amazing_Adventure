@@ -23,9 +23,9 @@ void
 splashMainLoop(SDL_Event * event)
 {
   switch (event->type) {
-  case SDL_KEYDOWN:
-    //  printf("The %s key was pressed! scan=%d\n", SDL_GetKeyName(event->key.keysym.sym), event->key.keysym.scancode);
-    switch (event->key.keysym.sym) {
+  case SDL_EVENT_KEY_DOWN:
+    //  printf("The %s key was pressed! scan=%d\n", SDL_GetKeyName(event->key.key), event->key.scancode);
+    switch (event->key.key) {
     case SDLK_ESCAPE:
       menu_y = (GOD_MODE ? 4 : 3) * FONT_HEIGHT;
       map.quit = 1;
@@ -46,7 +46,7 @@ splashMainLoop(SDL_Event * event)
       break;
     // Pedro: ALT+TAB minimize.
     case SDLK_TAB:
-      if((KMOD_LALT==event->key.keysym.mod)||(KMOD_RALT==event->key.keysym.mod)) {
+      if((SDL_KMOD_LALT==event->key.mod)||(SDL_KMOD_RALT==event->key.mod)) {
         SDL_MinimizeWindow(window);
       }
       break;

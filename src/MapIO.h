@@ -2,8 +2,8 @@
 #define MAPIO_H
 
 #include "Main.h"
-#include <SDL2/SDL_rwops.h>
-#include <SDL2/SDL_endian.h>
+#include <SDL3/SDL_iostream.h>
+#include <SDL3/SDL_endian.h>
 
 #include "Directories.h"
 
