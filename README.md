@@ -1,5 +1,10 @@
 # Abe's Amazing Adventure
 
+## 1.2r4 (SDL3)
+
+* **Ctrl+X** quits the game.
+* **Alt+Enter** switches between full screen and window.
+
 ## 1.2r3 (SDL3)
 
 * **Alt+Enter** switches between full screen and window.
