@@ -119,6 +119,28 @@ isEnabled(int n)
     return 0;
 }
 
+/* SDL_PollEvent() with Alt+Enter as the full screen toggle: the screens never
+   see that key. The settings menu entry follows. */
+int
+abePollEvent(SDL_Event *event)
+{
+  while(SDL_PollEvent(event)) {
+    if(event->type == SDL_EVENT_KEY_DOWN && (event->key.mod & SDL_KMOD_ALT) &&
+       (event->key.key == SDLK_RETURN || event->key.key == SDLK_KP_ENTER)) {
+      if(!event->key.repeat) {
+        mainstruct.full_screen = !(SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN);
+        SDL_SetWindowFullscreen(window, mainstruct.full_screen != 0);
+        SDL_SyncWindow(window);
+        entries[FULLSCREEN_ENABLED].selected = (mainstruct.full_screen ? 0 : 1);
+        presentScreen();
+      }
+      continue;
+    }
+    return 1;
+  }
+  return 0;
+}
+
 void
 saveSettings()
 {
@@ -271,7 +293,7 @@ showSettings()
   while(1) {
     paintScreen();
 
-    while(SDL_PollEvent(&event)) {
+    while(abePollEvent(&event)) {
       switch (event.type) {
       case SDL_EVENT_KEY_DOWN:
         switch (event.key.key) {
@@ -321,7 +343,7 @@ showAbout()
 
   while(1) {
     paintAboutScreen();
-    while(SDL_PollEvent(&event)) {
+    while(abePollEvent(&event)) {
       if(event.type == SDL_EVENT_KEY_DOWN)
         goto escape;
     }

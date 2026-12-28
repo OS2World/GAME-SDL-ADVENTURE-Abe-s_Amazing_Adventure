@@ -84,7 +84,7 @@ selectIcon()
   while(1) {
     paintIcons();
 
-    while(SDL_PollEvent(&event)) {
+    while(abePollEvent(&event)) {
       switch (event.type) {
       case SDL_EVENT_MOUSE_BUTTON_UP:
         goto escape;

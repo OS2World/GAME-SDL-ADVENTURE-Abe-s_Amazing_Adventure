@@ -889,7 +889,7 @@ moveMap()
       initInteract();
 
       // handle events.
-      while(SDL_PollEvent(&event)) {
+      while(abePollEvent(&event)) {
         map.handleMapEvent(&event);
       }
       // jumping & platform

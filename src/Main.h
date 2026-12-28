@@ -47,5 +47,6 @@ void startEditor();
 void startGame();
 void showLoadingProgress();
 void presentScreen(void);
+int abePollEvent(SDL_Event *event);
 
 #endif
